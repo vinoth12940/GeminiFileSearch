@@ -1,200 +1,215 @@
 # 🔍 Gemini File Search RAG Application
 
-An advanced Retrieval-Augmented Generation (RAG) application built with Google's Gemini File Search API and Streamlit. This application allows you to upload documents, ask questions about them, and get accurate answers with source citations. When documents don't have sufficient information, it automatically falls back to web search using Tavily.
+A Retrieval-Augmented Generation (RAG) application using Google's Gemini File Search API and Streamlit. Upload documents, ask questions, and get accurate answers with source citations. Automatically falls back to web search when needed.
 
 ## ✨ Features
 
-- **📚 Document Management**: Upload and index documents (PDF, DOCX, TXT, HTML, Markdown, JSON, CSV, Excel, PowerPoint, and more)
-- **🔍 Semantic Search**: Powered by Gemini's File Search API with automatic chunking and embedding
-- **💬 Chat Interface**: Interactive chat-based Q&A with conversation history
-- **📖 Source Citations**: Automatic extraction and display of sources from grounding metadata
-- **🌐 Web Search Fallback**: Automatically searches the web when documents lack information
-- **🗂️ Multiple Collections**: Create and manage multiple file search stores for different topics
-- **⚙️ Customizable Settings**: Adjust temperature, max tokens, and grounding thresholds
-- **📤 Export Chat**: Save conversation history as JSON
+- 📚 Upload documents (PDF, DOCX, TXT, HTML, Markdown, JSON, CSV, Excel, PowerPoint, code files)
+- 🔍 Semantic search with automatic chunking and embedding
+- 💬 Interactive chat interface with history
+- 📖 Source citations from documents
+- 🌐 Web search fallback (Tavily)
+- 🗂️ Multiple document collections
+- ⚙️ Customizable settings (temperature, tokens, grounding threshold)
+- 📤 Export chat history
 
-## 🏗️ Architecture
+## 🏗️ How It Works
 
-The application uses:
-- **Google GenAI SDK** (`google-genai`) - The latest GA library for Gemini API
-- **Gemini File Search** - Handles all document processing (parsing, chunking, embedding, vector search)
-- **Streamlit** - Web interface
-- **Tavily API** - Web search for fallback when needed
-
-### Why No Manual Document Processing?
-
-Gemini File Search API handles **everything automatically**:
-- ✅ Document parsing (PDF, DOCX, etc.)
+**Gemini File Search handles everything automatically:**
+- ✅ Document parsing (all formats)
 - ✅ Text chunking with configurable parameters
-- ✅ Embedding generation
+- ✅ Embedding generation (768-dim vectors)
 - ✅ Vector storage and indexing
-- ✅ Semantic search
+- ✅ Semantic search with cosine similarity
 
-No need for PyPDF2, python-docx, LangChain, or ChromaDB!
+**No need for PyPDF2, python-docx, LangChain, or ChromaDB!**
+
+### Architecture
+
+```mermaid
+graph TB
+    subgraph "User Interface"
+        UI[Streamlit Web UI]
+    end
+    
+    subgraph "Application Layer"
+        APP[app.py<br/>Main Controller]
+    end
+    
+    subgraph "Business Logic"
+        GH[gemini_handler.py<br/>Gemini Operations]
+        DM[document_manager.py<br/>Document Management]
+        WS[web_search_handler.py<br/>Web Search]
+        CFG[config.py<br/>Configuration]
+    end
+    
+    subgraph "External Services"
+        GEMINI[Gemini API<br/>File Search]
+        TAVILY[Tavily API<br/>Web Search]
+    end
+    
+    subgraph "Storage"
+        VDB[(Vector Database<br/>File Search Store)]
+        DOCS[documents/<br/>Local Files]
+        TRACK[.document_tracking.json]
+    end
+    
+    UI --> APP
+    APP --> GH
+    APP --> DM
+    APP --> WS
+    APP --> CFG
+    
+    GH --> GEMINI
+    DM --> GEMINI
+    WS --> TAVILY
+    
+    GEMINI --> VDB
+    DM --> DOCS
+    DM --> TRACK
+    
+    style UI fill:#e3f2fd
+    style APP fill:#fff9c4
+    style GH fill:#e1bee7
+    style DM fill:#e1bee7
+    style WS fill:#e1bee7
+    style GEMINI fill:#c8e6c9
+    style VDB fill:#b2dfdb
+```
 
 ## 📋 Prerequisites
 
-- Python 3.9 or higher
-- Gemini API key (free tier available)
-- Tavily API key (optional, for web search fallback)
+- Python 3.9+
+- Gemini API key (free tier: 15 req/min, 1M tokens/min, 1.5K req/day)
+- Tavily API key (optional, free tier: 1K calls/month)
 
-## 🚀 Installation
+## 🚀 Quick Start
 
-1. **Clone or download this repository**
-
-```bash
-cd /Users/vinothrajalingam/Desktop/AI_Project/GeminiFileSearch
-```
-
-2. **Create a virtual environment** (recommended)
-
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. **Install dependencies**
+### 1. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-4. **Set up environment variables**
+### 2. Set Up API Keys
 
-Create a `.env` file in the project root:
-
+Create `.env` file:
 ```bash
-# Copy the example file
-cp .env.example .env
+GEMINI_API_KEY=your_gemini_key_here
+TAVILY_API_KEY=your_tavily_key_here  # Optional
 ```
 
-Edit `.env` and add your API keys:
+**Get API Keys:**
+- Gemini: https://aistudio.google.com/
+- Tavily: https://app.tavily.com/
 
-```
-GEMINI_API_KEY=your_gemini_api_key_here
-TAVILY_API_KEY=your_tavily_api_key_here
-```
-
-## 🔑 Getting API Keys
-
-### Gemini API Key
-
-1. Visit [Google AI Studio](https://aistudio.google.com/)
-2. Sign in with your Google account
-3. Click **"Get API Key"**
-4. Create a new API key
-5. Copy the key to your `.env` file
-
-**Free Tier Includes:**
-- 15 requests per minute
-- 1 million tokens per minute
-- 1,500 requests per day
-
-### Tavily API Key (Optional)
-
-1. Visit [Tavily](https://app.tavily.com/)
-2. Sign up for a free account
-3. Get your API key from the dashboard
-4. Copy the key to your `.env` file
-
-**Free Tier Includes:**
-- 1,000 API calls per month
-
-## 📁 Project Structure
-
-```
-GeminiFileSearch/
-├── app.py                      # Main Streamlit application
-├── config.py                   # Configuration and settings
-├── gemini_handler.py           # Gemini File Search operations
-├── web_search_handler.py       # Tavily web search integration
-├── document_manager.py         # Document upload and tracking
-├── requirements.txt            # Python dependencies
-├── .env                        # Environment variables (create this)
-├── .env.example               # Environment variables template
-├── .gitignore                 # Git ignore file
-├── README.md                  # This file
-└── documents/                 # Place your documents here
-    └── (your documents)
-```
-
-## 🎯 Usage
-
-### 1. Start the Application
+### 3. Run the App
 
 ```bash
 streamlit run app.py
 ```
 
-The app will open in your browser at `http://localhost:8501`
+App opens at `http://localhost:8501`
 
-### 2. Connect API Keys
+### 4. Use the App
 
-- Enter your Gemini API key in the sidebar
-- (Optional) Enter your Tavily API key for web search fallback
-- Click **"Connect APIs"**
+1. **Connect APIs** - Enter keys in sidebar, click "Connect APIs"
+2. **Create Store** - Create a file search store for your documents
+3. **Upload Documents** - Place files in `documents/` folder or upload via UI
+4. **Ask Questions** - Type in chat, get answers with citations
+5. **Manage** - Switch stores, view files, clear chat, export history
 
-### 3. Create a File Search Store
+## 📁 Project Structure
 
-- In the sidebar, expand **"➕ Create New Store"**
-- Enter a name for your store (e.g., "My Documents", "Research Papers")
-- Click **"Create Store"**
-- Select the store from the dropdown
+```
+GeminiFileSearch/
+├── app.py                    # Main Streamlit application
+├── config.py                 # Configuration and settings
+├── gemini_handler.py         # Gemini File Search operations
+├── web_search_handler.py     # Tavily web search integration
+├── document_manager.py       # Document upload and tracking
+├── requirements.txt          # Dependencies
+├── .env                      # API keys (create this)
+├── .env.example             # Template
+├── .gitignore               # Git ignore
+└── documents/               # Place your documents here
+```
 
-### 4. Upload Documents
+## 🎯 Detailed Usage
 
-**Option A: Upload from Documents Folder**
-1. Place your documents in the `documents/` folder
-2. In the sidebar, expand **"📁 Upload from Documents Folder"**
-3. Click **"Scan & Upload Documents"**
-4. Wait for the upload to complete
+### Document Upload
 
-**Option B: Upload Single File**
-1. In the sidebar, expand **"⬆️ Upload Single File"**
-2. Click **"Browse files"** and select a document
-3. Click **"Upload File"**
+**Option A: Bulk Upload from Folder**
+```bash
+# 1. Place files in documents/ folder
+cp your-file.pdf documents/
 
-### 5. Ask Questions
+# 2. In app sidebar: "📁 Upload from Documents Folder"
+# 3. Click "Scan & Upload Documents"
+```
 
-- Type your question in the chat input at the bottom
-- Press Enter or click Send
-- View the answer with source citations
-- If document grounding is low, web search will automatically activate
-
-### 6. Manage Your Data
-
-- **View Uploaded Files**: See all files in the current store
-- **Switch Stores**: Select different stores from the dropdown
-- **Delete Store**: Remove a store and all its documents
-- **Clear Chat**: Reset the conversation
-- **Export Chat**: Download conversation history as JSON
-
-## ⚙️ Configuration
+**Option B: Single File Upload**
+```bash
+# In app sidebar: "⬆️ Upload Single File"
+# Browse and select file
+```
 
 ### Supported File Types
 
-The application supports a wide range of file formats:
+**Documents:** PDF, DOC, DOCX, ODT, RTF  
+**Spreadsheets:** XLS, XLSX, CSV, TSV  
+**Presentations:** PPT, PPTX  
+**Text:** TXT, MD, Markdown, RST, HTML, XML  
+**Data:** JSON, JSONL, YAML, YML  
+**Code:** Python, JavaScript, TypeScript, Java, C++, Go, Rust, PHP, Ruby, etc.
 
-**Documents**: PDF, DOC, DOCX, ODT, RTF  
-**Spreadsheets**: XLS, XLSX, CSV, TSV  
-**Presentations**: PPT, PPTX  
-**Text**: TXT, MD, Markdown, RST  
-**Web**: HTML, HTM, XML  
-**Data**: JSON, JSONL, YAML, YML  
-**Code**: Python, JavaScript, TypeScript, Java, C++, Go, Rust, and more  
+### Query Processing Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as Streamlit UI
+    participant App as app.py
+    participant GH as Gemini Handler
+    participant Gemini as Gemini API
+    participant VDB as Vector DB
+    participant Tavily as Tavily API
+    
+    User->>UI: Ask question
+    UI->>App: process_query()
+    App->>GH: query_with_file_search()
+    GH->>Gemini: generate_content()
+    Gemini->>VDB: Semantic search
+    VDB-->>Gemini: Top K chunks
+    Gemini->>Gemini: Generate answer
+    Gemini-->>GH: Response + metadata
+    GH-->>App: Text + citations
+    
+    App->>App: Calculate grounding score
+    
+    alt Score < threshold
+        App->>Tavily: Web search
+        Tavily-->>App: Web results
+        App->>Gemini: Enhance with web context
+        Gemini-->>App: Enhanced answer
+    end
+    
+    App->>UI: Display answer + citations
+    UI-->>User: Show response
+```
 
 ### Settings
 
-Adjust these in the sidebar:
+Adjust in sidebar:
+- **Model:** `gemini-2.5-flash` (faster) or `gemini-2.5-pro` (better)
+- **Temperature:** 0.0 (deterministic) to 1.0 (creative)
+- **Max Tokens:** Response length limit
+- **Grounding Threshold:** When to trigger web search (0.0-1.0)
+- **Debug Mode:** Show detailed citation extraction info
 
-- **Model**: Choose between `gemini-2.5-flash` (faster) or `gemini-2.5-pro` (more capable)
-- **Temperature**: 0.0 (deterministic) to 1.0 (creative)
-- **Max Tokens**: Maximum length of generated responses
-- **Grounding Threshold**: When to trigger web search fallback (0.0-1.0)
+## ⚙️ Configuration
 
-### Advanced Configuration
-
-Edit `config.py` to customize:
+Edit `config.py` for advanced settings:
 
 ```python
 # Chunking parameters
@@ -204,130 +219,630 @@ DEFAULT_MAX_OVERLAP_TOKENS = 50
 # Web search settings
 TAVILY_MAX_RESULTS = 5
 GROUNDING_THRESHOLD = 0.3
+
+# Model settings
+DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_TEMPERATURE = 0.7
+DEFAULT_MAX_TOKENS = 2048
 ```
 
 ## 🔧 Troubleshooting
 
-### "Failed to connect to Gemini API"
+### Citations Not Showing
 
-- Verify your API key is correct
-- Check your internet connection
-- Ensure you haven't exceeded rate limits
+1. **Enable Debug Mode** in sidebar settings
+2. Ask a specific question about your document
+3. Check debug output:
+   - Is grounding_metadata present?
+   - Are grounding_chunks populated?
+   - What attributes are available?
 
-### "No stores available"
+### Connection Errors
 
-- Create a new store using the sidebar
-- Check that your API key has proper permissions
+**"Failed to connect to Gemini API"**
+- Verify API key is correct
+- Check internet connection
+- Ensure rate limits not exceeded
 
-### "Upload failed"
+**"No stores available"**
+- Create a new store using sidebar
+- Check API key permissions
 
-- Verify the file type is supported
+### Upload Issues
+
+**"Upload failed"**
+- Verify file type is supported
 - Check file size (Gemini has limits)
-- Ensure the file is not corrupted
+- Ensure file is not corrupted
 
-### Web search not working
+**"File already uploaded"**
+- App tracks uploads in `.document_tracking.json`
+- Delete tracking file to re-upload
 
-- Verify your Tavily API key is correct
-- Check you haven't exceeded your monthly quota
-- Web search is optional - the app works without it
+### Web Search Not Working
 
-## 📊 How It Works
+- Verify Tavily API key
+- Check monthly quota
+- Web search is optional - app works without it
 
-### Document Indexing Flow
+### Slow Performance
 
-1. **Upload**: Documents are uploaded to Gemini File Search Store
-2. **Processing**: Gemini automatically:
-   - Parses the document
-   - Chunks it into semantic segments
-   - Generates embeddings
-   - Stores in vector database
-3. **Ready**: Documents are searchable within seconds
+- Reduce chunk size in config
+- Use `gemini-2.5-flash` instead of `pro`
+- Check API rate limits
+
+## 🔍 How Gemini File Search Works Internally
+
+### Where Documents Are Stored
+
+After you upload a document, it's stored in **three different locations**:
+
+```mermaid
+graph TB
+    A[User uploads document.pdf] --> B{Storage Locations}
+    
+    B --> C[Local: documents/ folder]
+    B --> D[Temporary: Gemini File API]
+    B --> E[Permanent: File Search Store]
+    
+    C --> F[Your Computer<br/>Original file stays here<br/>Forever]
+    D --> G[Gemini Cloud<br/>Temporary reference<br/>Deleted after 48 hours]
+    E --> H[Gemini Cloud Vector DB<br/>Embeddings + chunks<br/>Persists indefinitely]
+    
+    style C fill:#e3f2fd
+    style D fill:#ffccbc
+    style E fill:#c8e6c9
+    style F fill:#bbdefb
+    style G fill:#ef9a9a
+    style H fill:#a5d6a7
+```
+
+#### Storage Breakdown
+
+| Data Type | Location | Duration | Purpose |
+|-----------|----------|----------|---------|
+| **Original File** | `documents/` folder (local) | Forever | Backup, reference |
+| **Temporary File** | Gemini Cloud | 48 hours | Processing reference |
+| **Text Chunks** | File Search Store (cloud) | Indefinitely | Searchable text |
+| **Vector Embeddings** | File Search Store (cloud) | Indefinitely | Semantic search |
+| **Metadata** | File Search Store (cloud) | Indefinitely | Document info |
+| **Upload Tracking** | `.document_tracking.json` (local) | Forever | Prevent duplicates |
+
+#### Example: 5MB PDF Upload
+
+```
+Step 1: Original File
+├─ Location: documents/research-paper.pdf
+├─ Size: 5MB
+└─ Status: Stays on your computer
+
+Step 2: Temporary Upload
+├─ Gemini creates File object: "files/xyz789abc"
+├─ Duration: 48 hours
+└─ Then: Auto-deleted
+
+Step 3: Processing
+├─ Parse PDF → Extract 50,000 words
+├─ Chunk text → 100 chunks (500 tokens each)
+├─ Generate embeddings → 100 vectors (768 dimensions)
+└─ Result: ~300KB of vectors + text
+
+Step 4: Permanent Storage
+├─ Location: File Search Store (cloud)
+├─ Contains: Chunks + Vectors + Metadata
+└─ Status: Searchable forever
+
+Step 5: Local Tracking
+└─ Update: .document_tracking.json
+```
+
+**Important Notes:**
+- ✅ Original files safe on your computer
+- ✅ Can delete local file after upload (embeddings remain searchable)
+- ✅ No duplicate uploads (tracked locally)
+- ✅ Free tier includes unlimited storage
+- ✅ Embeddings persist until you delete the store
+
+### Document Processing Pipeline
+
+```mermaid
+flowchart LR
+    A[Upload<br/>PDF/DOCX] --> B[Gemini API]
+    B --> C[Parse<br/>Document]
+    C --> D[Extract<br/>Text]
+    D --> E[Chunk Text<br/>500 tokens/chunk<br/>50 overlap]
+    E --> F[Generate<br/>Embeddings<br/>768-dim vectors]
+    F --> G[(Vector DB<br/>Store & Index)]
+    G --> H[Ready for<br/>Semantic Search]
+    
+    style A fill:#e3f2fd
+    style C fill:#fff9c4
+    style E fill:#f8bbd0
+    style F fill:#c8e6c9
+    style G fill:#b2dfdb
+    style H fill:#a5d6a7
+```
+
+### Semantic Search
+
+```mermaid
+flowchart TB
+    A[User Query:<br/>'What is attention mechanism?'] --> B[Convert to<br/>Embedding]
+    B --> C[Query Vector<br/>768 dimensions]
+    
+    D[(Vector Database)] --> E[Chunk 1 Vector]
+    D --> F[Chunk 2 Vector]
+    D --> G[Chunk 3 Vector]
+    D --> H[Chunk N Vector]
+    
+    C --> I[Calculate<br/>Cosine Similarity]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    
+    I --> J[Rank by<br/>Similarity Score]
+    J --> K[Top K Chunks<br/>Most Relevant]
+    K --> L[Generate Answer<br/>with Context]
+    L --> M[Add Citations<br/>to Response]
+    
+    style A fill:#e3f2fd
+    style C fill:#fff9c4
+    style I fill:#f8bbd0
+    style K fill:#c8e6c9
+    style M fill:#a5d6a7
+```
+
+### Cosine Similarity Formula
+
+```
+similarity = (Query · Document) / (||Query|| × ||Document||)
+
+Result: -1 to 1
+- 1.0 = Identical
+- 0.0 = Unrelated
+- -1.0 = Opposite
+```
+
+### Web Search Fallback Logic
+
+```mermaid
+flowchart TD
+    A[Response Generated] --> B[Calculate Grounding Score]
+    B --> C["score = (chunks * 0.3) + (supports * 0.2)"]
+    C --> D{"score < 0.3?"}
+    
+    D -->|No| E[Use Document Answer]
+    D -->|Yes| F{Tavily Available?}
+    
+    F -->|No| G[Show Low Confidence Warning]
+    F -->|Yes| H[Trigger Web Search]
+    
+    H --> I[Tavily Search Top 5 Results]
+    I --> J[Combine with Document Context]
+    J --> K[Generate Enhanced Answer]
+    K --> L[Display with Mixed Citations]
+    
+    E --> M[Display with Document Citations]
+    G --> M
+    
+    style B fill:#fff9c4
+    style D fill:#f8bbd0
+    style H fill:#ffccbc
+    style K fill:#c8e6c9
+    style L fill:#a5d6a7
+    style M fill:#a5d6a7
+```
+
+## 📊 Data Flow
+
+### Complete Upload Flow with Storage
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Local as Local Filesystem
+    participant App as Application
+    participant API as Gemini API
+    participant Temp as Temporary Storage
+    participant Vector as Vector Database
+    participant Track as Tracking File
+    
+    User->>Local: Place file in documents/
+    User->>App: Click "Upload Documents"
+    
+    App->>Local: Scan documents/ folder
+    Local-->>App: List of files
+    
+    App->>Track: Check if already uploaded
+    Track-->>App: Not uploaded yet
+    
+    App->>API: upload_to_file_search_store()
+    API->>Temp: Create File object (48h)
+    
+    API->>API: Parse document
+    API->>API: Extract text
+    API->>API: Chunk (500 tokens)
+    API->>API: Generate embeddings (768-dim)
+    
+    API->>Vector: Store chunks + embeddings
+    Note over Vector: Stored indefinitely
+    
+    API-->>App: Upload complete
+    
+    App->>Track: Mark as uploaded
+    Track-->>App: Tracking updated
+    
+    App-->>User: Success message
+    
+    Note over Local: Original: KEPT
+    Note over Temp: After 48h: DELETED
+    Note over Vector: Embeddings: KEPT
+```
+
+### Upload Flow
+
+```mermaid
+flowchart TD
+    A[User places files<br/>in documents/ folder] --> B[DocumentManager<br/>scan_documents_folder]
+    B --> C{File already<br/>uploaded?}
+    C -->|No| D[upload_to_file_search_store]
+    C -->|Yes| E[Skip file]
+    D --> F[Gemini API<br/>Parse, Chunk, Embed]
+    F --> G[(Vector DB<br/>Store)]
+    G --> H[Update<br/>.document_tracking.json]
+    H --> I[Upload Complete]
+    E --> I
+    
+    style A fill:#e3f2fd
+    style C fill:#fff9c4
+    style F fill:#c8e6c9
+    style G fill:#b2dfdb
+    style I fill:#a5d6a7
+```
 
 ### Query Flow
 
-1. **User Query**: You ask a question
-2. **Semantic Search**: Gemini searches document embeddings
-3. **Context Retrieval**: Relevant chunks are retrieved
-4. **Answer Generation**: Gemini generates answer with context
-5. **Citation Extraction**: Sources are extracted from grounding metadata
-6. **Grounding Check**: If grounding score is low:
-   - Tavily performs web search
-   - Results are combined with Gemini
-   - Enhanced answer is generated
-7. **Display**: Answer shown with source citations
+```mermaid
+flowchart TD
+    A[User enters question] --> B[query_with_file_search]
+    B --> C[Gemini API<br/>Semantic Search]
+    C --> D[(Vector DB<br/>Retrieve Chunks)]
+    D --> E[LLM Generate Answer]
+    E --> F[extract_citations]
+    F --> G[calculate_grounding_score]
+    G --> H{Score < threshold?}
+    H -->|Yes| I[WebSearchHandler<br/>Tavily Search]
+    H -->|No| J[Display Answer<br/>+ Document Citations]
+    I --> K[Combine Results]
+    K --> L[Display Answer<br/>+ Mixed Citations]
+    
+    style A fill:#e3f2fd
+    style C fill:#fff9c4
+    style H fill:#f8bbd0
+    style I fill:#ffccbc
+    style J fill:#a5d6a7
+    style L fill:#a5d6a7
+```
 
-## 🎨 Features in Detail
+## 💾 Storage & Data Management
 
-### Chat History
+### What Gets Stored Where
 
-- All conversations are stored in session state
-- Persists during the session
-- Can be cleared with one click
-- Exportable as JSON for record-keeping
+**Local Storage (Your Computer):**
+```
+GeminiFileSearch/
+├── documents/                    # Original files (forever)
+│   └── your-document.pdf        # 5MB original
+├── .document_tracking.json      # Upload history (forever)
+└── .env                         # API keys (forever)
+```
 
-### Source Citations
+**Gemini Cloud (Temporary):**
+```
+Temporary File Storage
+└── files/xyz789abc              # Reference only (48 hours)
+    └── Then: AUTO-DELETED
+```
 
-- Automatically extracted from Gemini's grounding metadata
-- Shows document names and relevant text snippets
-- Displays web URLs when web search is used
-- Expandable sections for clean UI
+**Gemini Cloud (Permanent):**
+```
+File Search Store: fileSearchStores/my-store-123
+├── Document Chunks              # Text segments (indefinitely)
+├── Vector Embeddings            # 768-dim vectors (indefinitely)
+└── Metadata                     # Document info (indefinitely)
+```
 
-### Multiple File Search Stores
+### Can You Delete Local Files?
 
-- Organize documents by topic or project
-- Switch between stores instantly
-- Each store maintains its own index
-- Delete stores when no longer needed
+**Yes!** After successful upload:
 
-### Smart Web Search Fallback
+```bash
+# Safe to delete
+documents/my-document.pdf  ← Original file
 
-- Automatically triggered when document grounding is low
-- Uses Tavily for high-quality web results
-- Combines web and document knowledge
-- Clearly indicates when web search was used
+# What remains searchable in cloud:
+✓ Text chunks
+✓ Vector embeddings  
+✓ Document metadata
+✓ Citations work
+✓ Semantic search works
+```
+
+### Storage Costs
+
+**Free Tier (Gemini):**
+- ✅ Unlimited document storage
+- ✅ Unlimited vector embeddings
+- ✅ 15 requests per minute
+- ✅ 1 million tokens per minute
+- ✅ 1,500 requests per day
+
+**Free Tier (Tavily):**
+- ✅ 1,000 web searches per month
+
+### Viewing Stored Documents
+
+**In the App:**
+```
+Sidebar → "📋 View Uploaded Files"
+Shows:
+- File name
+- Upload date  
+- Which store
+```
+
+**In Tracking File:**
+```json
+{
+  "documents/research.pdf": {
+    "fileSearchStores/my-store": {
+      "document_name": "research",
+      "uploaded_at": 1699999999.123
+    }
+  }
+}
+```
+
+### Deleting Data
+
+**Delete Local File:**
+```bash
+rm documents/my-file.pdf
+# Embeddings remain searchable in cloud
+```
+
+**Delete from Cloud:**
+```
+In app: Select store → Click "Delete Store"
+# Deletes all embeddings and chunks
+# Local files unaffected
+```
+
+**Clear Tracking:**
+```bash
+rm .document_tracking.json
+# Allows re-uploading same files
+```
+
+## 🔐 Security Best Practices
+
+- ✅ API keys in `.env` file (never in code)
+- ✅ `.env` in `.gitignore`
+- ✅ File type validation before upload
+- ✅ HTTPS for all API calls
+- ✅ Session-based state management
+- ✅ No sensitive data in logs
+- ✅ Original files stay local (you control them)
+- ✅ Cloud storage encrypted by Google
+
+## 🚀 Deployment Options
+
+### Option 1: Local (Development)
+```bash
+streamlit run app.py
+```
+
+### Option 2: Streamlit Cloud
+```bash
+1. Push to GitHub
+2. Connect to Streamlit Cloud
+3. Add secrets (API keys)
+4. Deploy
+```
+
+### Option 3: Docker
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+EXPOSE 8501
+CMD ["streamlit", "run", "app.py"]
+```
+
+Build and run:
+```bash
+docker build -t gemini-rag .
+docker run -p 8501:8501 --env-file .env gemini-rag
+```
+
+### Option 4: Cloud VM/Server
+```bash
+# Install Python 3.9+
+# Clone repo
+# Install dependencies
+# Set up systemd service
+# Configure nginx reverse proxy
+```
+
+## 📈 Performance Optimization
+
+### Tips for Better Performance
+
+1. **Chunk Size:** Adjust `DEFAULT_MAX_TOKENS_PER_CHUNK` (default: 500)
+2. **Model Selection:** Use `gemini-2.5-flash` for speed
+3. **Caching:** Handlers cached in session state
+4. **Batch Uploads:** Upload multiple files at once
+5. **Rate Limiting:** Respect API limits (15 req/min)
+
+### Monitoring
+
+Track these metrics:
+- Query response time
+- Upload success rate
+- API error rate
+- Citation extraction rate
+- Grounding scores
+
+## 🎓 Technical Details
+
+### Tech Stack
+
+- **Frontend:** Streamlit (Python web framework)
+- **Backend:** Python 3.9+
+- **AI/ML:** Google Gemini API (gemini-2.5-flash/pro)
+- **Vector Search:** Gemini File Search (managed service)
+- **Web Search:** Tavily API
+- **Storage:** Local filesystem + cloud vector DB
+
+### Key Components
+
+**app.py** - Main application
+- Session state management
+- UI rendering (sidebar, chat, settings)
+- Query processing orchestration
+- Citation display
+
+**gemini_handler.py** - Gemini operations
+- API client initialization
+- File search store management
+- Query with file search tool
+- Citation extraction from grounding_metadata
+- Grounding score calculation
+
+**document_manager.py** - Document handling
+- Folder scanning
+- Upload to file search store
+- Tracking (.document_tracking.json)
+- Duplicate detection
+
+**web_search_handler.py** - Web search
+- Tavily client
+- Search and format results
+- Citation extraction from web results
+
+**config.py** - Configuration
+- Environment variables
+- Default settings
+- Supported file types
+- Helper functions
+
+### Dependencies
+
+```
+streamlit>=1.30.0      # Web UI
+google-genai>=1.0.0    # Gemini API (GA version)
+python-dotenv>=1.0.0   # Environment variables
+tavily-python>=0.3.0   # Web search
+```
 
 ## 🤝 Contributing
 
-Contributions are welcome! Feel free to:
-
-- Report bugs
-- Suggest features
-- Submit pull requests
-- Improve documentation
-
-## 📄 License
-
-This project is open source and available under the MIT License.
-
-## 🙏 Acknowledgments
-
-- **Google Gemini** for the powerful File Search API
-- **Tavily** for web search capabilities
-- **Streamlit** for the amazing web framework
-
-## 📞 Support
-
-For issues and questions:
-
-1. Check the [Troubleshooting](#-troubleshooting) section
-2. Review [Gemini API Documentation](https://ai.google.dev/gemini-api/docs/file-search)
-3. Check [Tavily Documentation](https://docs.tavily.com/)
-
-## 🔮 Future Enhancements
-
-Potential features for future versions:
+Contributions welcome! Areas for improvement:
 
 - [ ] Multi-language support
 - [ ] Document preview in UI
 - [ ] Advanced metadata filtering
 - [ ] Custom chunking strategies
-- [ ] Batch document upload
+- [ ] Batch document upload UI
 - [ ] User authentication
 - [ ] Conversation branching
 - [ ] PDF highlighting of sources
-- [ ] API endpoint for programmatic access
+- [ ] REST API endpoint
+- [ ] Performance monitoring dashboard
+
+## 📄 License
+
+MIT License - Open source and free to use
+
+## 🙏 Acknowledgments
+
+- **Google Gemini** - Powerful File Search API
+- **Tavily** - High-quality web search
+- **Streamlit** - Excellent web framework
+
+## 📞 Support & Resources
+
+**Documentation:**
+- Gemini API: https://ai.google.dev/gemini-api/docs/file-search
+- Tavily API: https://docs.tavily.com/
+- Streamlit: https://docs.streamlit.io/
+
+**Getting Help:**
+1. Check troubleshooting section above
+2. Enable debug mode to see detailed logs
+3. Review Gemini API documentation
+4. Check API status pages
+
+## 🎯 Example Use Cases
+
+### Research Assistant
+```
+Store: "Research Papers"
+Upload: Academic PDFs
+Query: "What are the main findings about attention mechanisms?"
+Result: Answer with citations from multiple papers
+```
+
+### Documentation Helper
+```
+Store: "Project Docs"
+Upload: Technical documentation, API specs
+Query: "How do I authenticate with the API?"
+Result: Step-by-step guide with source links
+```
+
+### Knowledge Base
+```
+Store: "Company KB"
+Upload: Policies, procedures, FAQs
+Query: "What's the vacation policy?"
+Result: Exact policy with document reference
+```
+
+### Code Assistant
+```
+Store: "Codebase Docs"
+Upload: README, architecture docs, code files
+Query: "How does the authentication module work?"
+Result: Explanation with code snippets and file references
+```
+
+## 🔮 Roadmap
+
+**Version 1.1** (Current)
+- ✅ Basic RAG with Gemini File Search
+- ✅ Web search fallback
+- ✅ Citation extraction
+- ✅ Multiple stores
+- ✅ Debug mode
+
+**Version 1.2** (Planned)
+- [ ] Improved citation display
+- [ ] Document preview
+- [ ] Better error handling
+- [ ] Performance metrics
+
+**Version 2.0** (Future)
+- [ ] Multi-user support
+- [ ] Advanced analytics
+- [ ] Custom embeddings
+- [ ] API endpoints
 
 ---
 
 **Built with ❤️ using Google Gemini File Search API**
 
+**Last Updated:** November 12, 2025
