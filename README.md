@@ -12,6 +12,7 @@ A Retrieval-Augmented Generation (RAG) application using Google's Gemini File Se
 - 🗂️ Multiple document collections
 - ⚙️ Customizable settings (temperature, tokens, grounding threshold)
 - 📤 Export chat history
+- 🎨 Modern UI with Tailwind CSS & Material Design inspiration
 
 ## 🏗️ How It Works
 
@@ -820,6 +821,29 @@ Query: "How does the authentication module work?"
 Result: Explanation with code snippets and file references
 ```
 
+## 🎨 UI Design
+
+The application features a **modern, visually appealing interface** inspired by Tailwind CSS and Material Design:
+
+### Design Highlights
+- **Gradient Backgrounds**: Purple/indigo theme with smooth gradients
+- **Card-Based Layout**: Rounded corners, shadows, and elevation
+- **Dark Sidebar**: Professional dark theme with high contrast
+- **Beautiful Citations**: Color-coded cards (blue for web, green for documents)
+- **Smooth Animations**: Hover effects, transitions, and loading states
+- **Professional Typography**: Inter font family with proper hierarchy
+- **Custom Scrollbars**: Gradient-styled scrollbars
+- **Responsive Design**: Works on all screen sizes
+
+### Color Palette
+- Primary: Purple/Indigo gradient (`#667eea` → `#764ba2`)
+- Success: Green (`#10b981`)
+- Info: Blue (`#0ea5e9`)
+- Warning: Amber (`#f59e0b`)
+- Error: Red (`#ef4444`)
+
+For detailed UI documentation, see **[UI_IMPROVEMENTS.md](UI_IMPROVEMENTS.md)**.
+
 ## 🔮 Roadmap
 
 **Version 1.1** (Current)
@@ -828,12 +852,13 @@ Result: Explanation with code snippets and file references
 - ✅ Citation extraction
 - ✅ Multiple stores
 - ✅ Debug mode
+- ✅ Modern UI with Tailwind/Material Design
 
 **Version 1.2** (Planned)
-- [ ] Improved citation display
 - [ ] Document preview
 - [ ] Better error handling
 - [ ] Performance metrics
+- [ ] Advanced search filters
 
 **Version 2.0** (Future)
 - [ ] Multi-user support

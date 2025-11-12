@@ -22,6 +22,94 @@ st.set_page_config(
     initial_sidebar_state=config.SIDEBAR_STATE
 )
 
+# Custom CSS for modern, clean UI
+st.markdown("""
+<style>
+    /* Import modern font */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    /* Global font */
+    html, body, [class*="css"] {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    /* Sidebar styling */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    }
+    
+    [data-testid="stSidebar"] * {
+        color: #e2e8f0 !important;
+    }
+    
+    /* Main content background */
+    .main {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+    }
+    
+    /* Buttons - Primary style */
+    .stButton > button {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white !important;
+        border: none;
+        border-radius: 10px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+    }
+    
+    .stButton > button:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+        transform: translateY(-1px);
+    }
+    
+    /* Input fields */
+    .stTextInput input, .stTextArea textarea {
+        border-radius: 8px !important;
+        border: 2px solid #cbd5e1 !important;
+        padding: 0.6rem !important;
+    }
+    
+    .stTextInput input:focus, .stTextArea textarea:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+    }
+    
+    /* Chat input */
+    .stChatInputContainer {
+        border-top: 1px solid #e2e8f0;
+        padding-top: 1rem;
+    }
+    
+    /* Expanders */
+    .streamlit-expanderHeader {
+        background-color: #f8fafc;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        font-weight: 500;
+    }
+    
+    
+    /* Selectbox */
+    .stSelectbox > div > div {
+        border-radius: 8px;
+    }
+    
+    /* Sidebar buttons full width */
+    [data-testid="stSidebar"] .stButton > button {
+        width: 100%;
+    }
+    
+    
+    
+    /* Hide Streamlit branding */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+</style>
+""", unsafe_allow_html=True)
+
 
 def initialize_session_state():
     """Initialize session state variables"""
@@ -105,8 +193,11 @@ def load_stores():
 def render_sidebar():
     """Render the sidebar with controls"""
     with st.sidebar:
-        st.title(f"{config.APP_ICON} {config.APP_TITLE}")
-        st.markdown("---")
+        # Clean header
+        st.markdown(f"<h1 style='text-align: center; font-size: 3rem;'>{config.APP_ICON}</h1>", unsafe_allow_html=True)
+        st.markdown(f"<h3 style='text-align: center; margin-top: -10px;'>{config.APP_TITLE}</h3>", unsafe_allow_html=True)
+        st.markdown(f"<p style='text-align: center; color: #94a3b8; font-size: 0.85rem;'>Powered by Gemini AI</p>", unsafe_allow_html=True)
+        st.divider()
         
         # API Keys Section
         st.subheader("🔑 API Keys")
@@ -125,14 +216,14 @@ def render_sidebar():
             help="Get your key from https://app.tavily.com/"
         )
         
-        if st.button("Connect APIs", type="primary"):
+        if st.button("🔌 Connect APIs", type="primary", use_container_width=True):
             validate_and_initialize_apis(gemini_key, tavily_key)
         
-        st.markdown("---")
+        st.divider()
         
         # File Search Store Management
         if st.session_state.api_keys_validated:
-            st.subheader("📚 File Search Stores")
+            st.subheader("📚 Document Stores")
             
             # Refresh stores button
             if st.button("🔄 Refresh Stores"):
@@ -182,7 +273,7 @@ def render_sidebar():
             
             # Document Upload Section
             if st.session_state.selected_store:
-                st.subheader("📄 Document Upload")
+                st.subheader("📄 Upload Documents")
                 
                 # Upload from documents folder
                 with st.expander("📁 Upload from Documents Folder"):
@@ -279,21 +370,19 @@ def render_chat_message(role: str, content: str, citations: list = None):
         st.markdown(content)
         
         if citations and len(citations) > 0:
-            with st.expander("📚 Sources", expanded=True):
+            with st.expander("📚 Sources", expanded=False):
                 for idx, citation in enumerate(citations, 1):
                     if citation.get('type') == 'web':
-                        # Web citations use 'url' field
                         url = citation.get('url', citation.get('uri', '#'))
                         title = citation.get('title', 'Web Source')
-                        st.markdown(f"**Source {idx} (Web):** [{title}]({url})")
+                        st.markdown(f"**🌐 Source {idx}:** [{title}]({url})")
                         if citation.get('content'):
-                            st.caption(citation['content'][:200] + "...")
+                            st.caption(citation['content'][:150] + "...")
                     elif citation.get('type') == 'document':
-                        # Document citations use 'uri' and 'text' fields
                         title = citation.get('title', citation.get('uri', 'Document'))
-                        st.markdown(f"**Source {idx} (Document):** {title}")
+                        st.markdown(f"**📄 Source {idx}:** {title}")
                         if citation.get('text'):
-                            st.caption(citation['text'][:200] + "...")
+                            st.caption(citation['text'][:150] + "...")
                         elif citation.get('uri'):
                             st.caption(f"URI: {citation['uri']}")
         elif citations is not None:
@@ -307,7 +396,7 @@ def process_query(query: str):
         return
     
     # Query with File Search
-    with st.spinner("Searching documents..."):
+    with st.spinner("🔍 Searching documents..."):
         response_text, grounding_metadata, success = st.session_state.gemini_handler.query_with_file_search(
             query=query,
             store_names=[st.session_state.selected_store],
@@ -344,14 +433,23 @@ def process_query(query: str):
     use_web_search = grounding_score < threshold and st.session_state.web_search_handler
     
     if use_web_search:
-        st.info("Document grounding is low. Searching the web for additional information...")
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #0ea5e9;
+                    margin: 1rem 0;'>
+            <span style='font-size: 1.5rem;'>🌐</span>
+            <span style='color: #0369a1; font-weight: 600; margin-left: 0.5rem;'>
+                Low confidence in document search. Supplementing with web search...
+            </span>
+        </div>
+        """, unsafe_allow_html=True)
         
-        with st.spinner("Searching the web..."):
+        with st.spinner("🌐 Searching the web..."):
             web_context, web_citations = st.session_state.web_search_handler.search_and_format(query)
         
         if web_context:
             # Generate answer with web context
-            with st.spinner("Generating answer with web results..."):
+            with st.spinner("✨ Generating enhanced answer..."):
                 enhanced_response = st.session_state.gemini_handler.generate_answer_with_context(
                     query=query,
                     context=web_context,
@@ -362,7 +460,16 @@ def process_query(query: str):
             if enhanced_response:
                 response_text = enhanced_response
                 citations.extend(web_citations)
-                st.success("Answer enhanced with web search results")
+                st.markdown("""
+                <div style='background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); 
+                            padding: 1rem; border-radius: 12px; border-left: 4px solid #10b981;
+                            margin: 1rem 0;'>
+                    <span style='font-size: 1.5rem;'>✅</span>
+                    <span style='color: #047857; font-weight: 600; margin-left: 0.5rem;'>
+                        Answer enhanced with web search results
+                    </span>
+                </div>
+                """, unsafe_allow_html=True)
     
     # Add to chat history
     st.session_state.messages.append({
@@ -380,40 +487,49 @@ def process_query(query: str):
 
 def render_main_area():
     """Render the main chat area"""
+    # Clean header
     st.title(f"{config.APP_ICON} Gemini File Search RAG")
-    st.markdown("Ask questions about your documents. Web search will be used as fallback when needed.")
+    st.markdown("Ask questions about your documents. Powered by AI with web search fallback.")
+    st.divider()
     
     # Check if ready
     if not st.session_state.api_keys_validated:
-        st.info("👈 Please enter your API keys in the sidebar and click 'Connect APIs' to get started.")
+        st.info("👈 Enter your API keys in the sidebar and click 'Connect APIs' to get started")
         return
     
     if not st.session_state.selected_store:
-        st.warning("👈 Please select or create a file search store in the sidebar.")
+        st.warning("👈 Select or create a file search store in the sidebar to begin")
         return
     
-    # Chat controls
-    col1, col2 = st.columns([6, 1])
-    with col2:
-        if st.button("🗑️ Clear Chat"):
+    # Chat controls with modern styling
+    col1, col2, col3 = st.columns([1, 1, 4])
+    with col1:
+        if st.button("🗑️ Clear Chat", use_container_width=True):
             st.session_state.messages = []
             st.rerun()
     
-    with col1:
-        if st.button("💾 Export Chat"):
+    with col2:
+        if st.button("💾 Export Chat", use_container_width=True):
             if st.session_state.messages:
                 export_data = {
                     'exported_at': datetime.now().isoformat(),
                     'messages': st.session_state.messages
                 }
                 st.download_button(
-                    label="Download JSON",
+                    label="📥 Download",
                     data=json.dumps(export_data, indent=2),
                     file_name=f"chat_export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
-                    mime="application/json"
+                    mime="application/json",
+                    use_container_width=True
                 )
     
-    st.markdown("---")
+    with col3:
+        # Stats display
+        if st.session_state.messages:
+            msg_count = len([m for m in st.session_state.messages if m['role'] == 'user'])
+            st.caption(f"💬 {msg_count} questions asked")
+    
+    st.divider()
     
     # Display chat history
     for message in st.session_state.messages:

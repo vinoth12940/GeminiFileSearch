@@ -4,5 +4,17 @@
       "document_name": "DeepSeek_R1.pdf",
       "uploaded_at": 1762916967.751415
     }
+  },
+  "documents/Qwen2_5_1M_Technical_Report.pdf": {
+    "fileSearchStores/benefitsummary-2wsh03qb35f3": {
+      "document_name": "Qwen2_5_1M_Technical_Report",
+      "uploaded_at": 1762921288.046591
+    }
+  },
+  "documents/README.txt": {
+    "fileSearchStores/benefitsummary-2wsh03qb35f3": {
+      "document_name": "README",
+      "uploaded_at": 1762921292.155039
+    }
   }
 }
